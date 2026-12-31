@@ -1,0 +1,1059 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#0b55a8">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Admin 31/1ЛД">
+    <title>Admin 31/1ЛД — управление сайтом</title>
+    <link rel="manifest" href="admin.webmanifest">
+    <link rel="icon" type="image/png" sizes="192x192" href="admin-icon-192.png">
+    <link rel="apple-touch-icon" sizes="192x192" href="admin-icon-192.png">
+    <style>
+        :root {
+            color-scheme: light dark;
+            --bg: #eef3fa;
+            --card: #ffffff;
+            --text: #172033;
+            --muted: #5c6b82;
+            --border: #d6e0ee;
+            --accent: #0b55a8;
+            --accent-2: #0d67c5;
+            --soft: #e8f0fa;
+            --input: #ffffff;
+            --danger: #b42318;
+            --danger-soft: #fef1ef;
+            --ok: #137a3f;
+            --ok-soft: #eaf8ef;
+            --shadow: 0 10px 30px rgba(33, 64, 105, .09);
+            --radius: 18px;
+        }
+        @media (prefers-color-scheme: dark) {
+            :root {
+                --bg: #0b1422;
+                --card: #152238;
+                --text: #e9f1fc;
+                --muted: #9aaac2;
+                --border: #2a3d59;
+                --accent: #8ebcff;
+                --accent-2: #b3d4ff;
+                --soft: #1b3150;
+                --input: #101c2f;
+                --danger: #ff9b91;
+                --danger-soft: #3b2022;
+                --ok: #7ce2a6;
+                --ok-soft: #173326;
+                --shadow: 0 10px 30px rgba(0, 0, 0, .22);
+            }
+        }
+        * { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; }
+        body {
+            margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font: 16px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+        }
+        button, input, textarea { font: inherit; }
+        button { cursor: pointer; }
+        [hidden] { display: none !important; }
+        .page {
+            width: min(920px, 100%);
+            margin: 0 auto;
+            padding: max(20px, env(safe-area-inset-top)) 14px max(40px, env(safe-area-inset-bottom));
+        }
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+        .brand-row { display: flex; align-items: center; gap: 12px; min-width: 0; }
+        .brand-row img { width: 52px; height: 52px; border-radius: 13px; box-shadow: 0 6px 16px rgba(0, 0, 0, .16); }
+        .eyebrow { margin: 0; color: var(--muted); font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+        h1 { margin: 1px 0 0; font-size: clamp(23px, 4vw, 31px); line-height: 1.15; }
+        h2 { margin: 0 0 8px; font-size: 22px; line-height: 1.2; }
+        h3 { margin: 0; font-size: 17px; }
+        .top-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: clamp(16px, 3vw, 26px);
+            margin-bottom: 16px;
+        }
+        .card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+        .hint { color: var(--muted); font-size: 14px; margin: 5px 0 14px; }
+        .status { font-size: 14px; color: var(--muted); margin: 8px 0 0; overflow-wrap: anywhere; }
+        .status[data-kind="ok"] { color: var(--ok); }
+        .status[data-kind="error"] { color: var(--danger); }
+        .btn {
+            border: 1px solid transparent;
+            border-radius: 11px;
+            padding: 10px 15px;
+            background: var(--soft);
+            color: var(--text);
+            font-weight: 650;
+            line-height: 1.2;
+            transition: transform .12s ease, filter .12s ease;
+        }
+        .btn:hover:not(:disabled) { filter: brightness(.96); }
+        .btn:active:not(:disabled) { transform: translateY(1px); }
+        .btn:disabled { opacity: .55; cursor: wait; }
+        .btn.primary { background: linear-gradient(135deg, #0b55a8, #0d72d0); color: #fff; }
+        .btn.ghost { background: transparent; border-color: var(--border); color: var(--text); }
+        .btn.small { padding: 8px 11px; font-size: 13px; }
+        .btn.danger { color: var(--danger); }
+        .actions { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
+        .field { display: block; margin-top: 12px; }
+        .field > span, .field-label { display: block; font-size: 13px; font-weight: 700; color: var(--muted); margin-bottom: 5px; }
+        input[type="text"], input[type="password"], input[type="url"], input[type="date"], textarea {
+            width: 100%;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--input);
+            color: var(--text);
+            padding: 10px 11px;
+            outline: none;
+        }
+        input:focus, textarea:focus { border-color: var(--accent-2); box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent-2) 18%, transparent); }
+        textarea { resize: vertical; min-height: 100px; }
+        .grid-two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+        @media (max-width: 560px) { .grid-two { grid-template-columns: 1fr; } }
+        .toolbar {
+            display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+            margin: 0 2px 14px; color: var(--muted); font-size: 13px;
+        }
+        .badge { display: inline-flex; align-items: center; border-radius: 999px; padding: 6px 10px; background: var(--soft); color: var(--text); font-size: 13px; font-weight: 650; }
+        .connect-box { max-width: 620px; margin: 24px auto; }
+        details.help { border: 1px solid var(--border); border-radius: 12px; padding: 10px 12px; margin: 12px 0; background: color-mix(in srgb, var(--soft) 45%, transparent); }
+        details.help summary { cursor: pointer; font-weight: 650; }
+        details.help ol { margin: 9px 0 8px; padding-left: 22px; }
+        details.help li { margin: 5px 0; }
+        a { color: var(--accent-2); }
+        .divider { height: 1px; background: var(--border); margin: 20px 0; border: 0; }
+        .day-editor { border: 1px solid var(--border); border-radius: 13px; padding: 12px; margin: 10px 0; background: color-mix(in srgb, var(--soft) 28%, var(--card)); }
+        .day-top { display: grid; grid-template-columns: minmax(0, 1fr) 155px 36px; gap: 8px; align-items: center; }
+        .day-name-input { font-weight: 700; }
+        .day-tools { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+        .admin-row { display: grid; grid-template-columns: 65px minmax(0, 1fr) 68px auto; gap: 6px; margin-top: 7px; align-items: stretch; }
+        .admin-row input { min-width: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
+        .pair-input, .room-input { text-align: center; }
+        .icon-button { border: 1px solid var(--border); border-radius: 9px; background: transparent; color: var(--danger); font-size: 16px; padding: 4px 6px; min-width: 32px; }
+        .row-actions { display: flex; gap: 4px; align-items: stretch; }
+        .row-actions .icon-button { min-width: 28px; padding: 3px 4px; font-size: 14px; }
+        .move-button { color: var(--accent-2); }
+        .move-button:disabled { opacity: .28; cursor: default; }
+        .text-button { background: transparent; border: 0; color: var(--accent-2); padding: 5px 0; font-size: 14px; font-weight: 650; }
+        .lesson-help { font-size: 12px; color: var(--muted); margin: 8px 0 0; }
+        @media (max-width: 520px) {
+            .day-top { grid-template-columns: minmax(0, 1fr) 125px 32px; gap: 5px; }
+            .admin-row { grid-template-columns: 50px minmax(0, 1fr) 52px auto; gap: 4px; }
+            .admin-row input { padding-left: 5px; padding-right: 5px; font-size: 13px; }
+            .row-actions .icon-button { min-width: 24px; padding: 2px; font-size: 13px; }
+            .btn { padding: 10px 12px; }
+        }
+        .empty { color: var(--muted); font-size: 14px; padding: 10px 0; margin: 0; }
+        .footer { text-align: center; color: var(--muted); font-size: 12px; padding: 22px 0 0; }
+        .install-help {
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: rgba(8, 25, 48, .62);
+            -webkit-backdrop-filter: blur(3px);
+            backdrop-filter: blur(3px);
+        }
+        .install-help-card {
+            width: min(100%, 460px);
+            max-height: calc(100vh - 40px);
+            overflow-y: auto;
+            padding: 24px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            background: var(--card);
+            color: var(--text);
+            box-shadow: 0 22px 60px rgba(0, 0, 0, .3);
+        }
+        .install-help-icon {
+            display: block;
+            width: 64px;
+            height: 64px;
+            margin-bottom: 12px;
+            border-radius: 14px;
+            box-shadow: 0 4px 14px rgba(11, 85, 168, .25);
+        }
+        .install-help-card h2 { margin: 0 0 8px; color: var(--text); font-size: 22px; line-height: 1.25; }
+        .install-help-card p { margin: 0 0 14px; color: var(--text); font-size: 15px; line-height: 1.5; }
+        .install-steps { margin: 0 0 18px; }
+        .install-step { display: flex; align-items: flex-start; gap: 10px; margin: 0 0 10px; color: var(--text); font-size: 15px; line-height: 1.45; }
+        .install-step-no { display: flex; flex: 0 0 24px; align-items: center; justify-content: center; width: 24px; height: 24px; margin-top: 1px; border-radius: 50%; background: var(--soft); color: var(--accent-2); font-size: 13px; font-weight: 700; line-height: 1; }
+        .install-help-close { width: 100%; }
+        @media (max-width: 600px) {
+            .install-help { padding: 14px; }
+            .install-help-card { padding: 20px; border-radius: 16px; }
+            .install-help-card h2 { font-size: 20px; }
+        }
+        noscript .card { border-color: #d33; }
+    </style>
+</head>
+<body>
+<div class="page">
+    <header class="topbar">
+        <div class="brand-row">
+            <img src="admin-icon-192.png" alt="" width="52" height="52">
+            <div>
+                <p class="eyebrow">Группа 31/1ЛД</p>
+                <h1>Управление сайтом</h1>
+            </div>
+        </div>
+        <div class="top-actions">
+            <button type="button" class="btn ghost small" id="installButton" aria-haspopup="dialog" aria-controls="installHelp" hidden>📲 Установить приложение</button>
+            <button type="button" class="btn ghost small" id="disconnectButton" hidden>Отключиться</button>
+        </div>
+    </header>
+
+    <div class="install-help" id="installHelp" hidden>
+        <div class="install-help-card" role="dialog" aria-modal="true" aria-labelledby="installHelpTitle" aria-describedby="installHelpIntro">
+            <img class="install-help-icon" src="admin-icon-192.png" width="64" height="64" alt="">
+            <h2 id="installHelpTitle">Установить Admin 31/1ЛД</h2>
+            <p id="installHelpIntro"></p>
+            <div class="install-steps" id="installHelpSteps"></div>
+            <button type="button" class="btn primary install-help-close" id="installHelpClose">Понятно</button>
+        </div>
+    </div>
+
+    <noscript>
+        <div class="card">Для работы страницы управления нужен JavaScript.</div>
+    </noscript>
+
+    <section class="card connect-box" id="connectCard">
+        <h2>Подключение к GitHub</h2>
+        <p class="hint">Изменения сохраняются в репозитории сайта через GitHub. Личный токен доступа останется только в памяти этого браузера и не попадёт на сайт.</p>
+        <details class="help">
+            <summary>Как получить токен</summary>
+            <ol>
+                <li>Откройте <a href="https://github.com/settings/tokens/new?scopes=repo,workflow&amp;description=31-1ld-admin" target="_blank" rel="noopener">GitHub → Personal access tokens (classic) → Generate new token</a>.</li>
+                <li>Название — например, «Админка 31/1ЛД», срок действия — по желанию.</li>
+                <li>Отметьте права <b>repo</b> и <b>workflow</b>.</li>
+                <li>Нажмите «Generate token» и скопируйте токен вида <code>ghp_…</code>.</li>
+                <li>Вставьте его сюда и нажмите «Подключиться».</li>
+            </ol>
+            <p class="hint">Для телефона можно войти тем же токеном один раз — он сохранится в приложении.</p>
+        </details>
+        <label class="field">
+            <span>Токен GitHub</span>
+            <input id="tokenInput" type="password" autocomplete="off" spellcheck="false" placeholder="ghp_… или github_pat_…">
+        </label>
+        <div class="actions">
+            <button type="button" class="btn primary" id="connectButton">Подключиться</button>
+            <span class="status" id="connectStatus" role="status" aria-live="polite" hidden></span>
+        </div>
+    </section>
+
+    <div id="dashboard" hidden>
+        <div class="toolbar">
+            <span class="badge" id="userBadge"></span>
+            <div class="top-actions">
+                <a class="btn ghost small" href="https://31-1ld.github.io/" target="_blank" rel="noopener">Открыть сайт</a>
+                <button type="button" class="btn ghost small" id="refreshButton">Обновить с GitHub</button>
+            </div>
+        </div>
+        <p class="status" id="toolbarStatus" role="status" aria-live="polite" hidden></p>
+
+        <section class="card" id="noticeCard">
+            <div class="card-head">
+                <div>
+                    <p class="eyebrow">Раздел 1</p>
+                    <h2>Блок объявлений</h2>
+                </div>
+            </div>
+            <p class="hint">Текст на главной странице в верхнем блоке под поздравлением. Пустая строка разделяет абзацы; перенос строки внутри абзаца сохраняется.</p>
+            <label class="field">
+                <span>Текст объявления</span>
+                <textarea id="noticeText" rows="5" placeholder="Введите текст объявления…"></textarea>
+            </label>
+            <div class="actions">
+                <button type="button" class="btn primary" id="saveNoticeButton">Сохранить объявление</button>
+                <span class="status" id="noticeSaveStatus" role="status" aria-live="polite" hidden></span>
+            </div>
+            <p class="hint">После сохранения сайт обновится за 1–2 минуты, а подписчики получат push об изменении объявления.</p>
+        </section>
+
+        <section class="card" id="scheduleCard">
+            <div class="card-head">
+                <div>
+                    <p class="eyebrow">Раздел 2</p>
+                    <h2>Расписание занятий</h2>
+                </div>
+            </div>
+            <p class="hint">Измените даты, дни, пары, предметы или кабинеты. Кнопки ↑ и ↓ меняют порядок занятий местами. Строки с одинаковым номером пары подряд будут показаны в одном блоке — так удобно указывать подгруппы.</p>
+            <div class="grid-two">
+                <label class="field"><span>Период с</span><input type="date" id="scheduleStart"></label>
+                <label class="field"><span>по</span><input type="date" id="scheduleEnd"></label>
+            </div>
+            <div id="scheduleDays"></div>
+            <div class="actions">
+                <button type="button" class="btn" id="addDayButton">＋ Добавить день</button>
+            </div>
+            <p class="lesson-help">В строке занятия: номер пары, предмет/преподаватель, кабинет. Кнопки ↑ и ↓ перемещают занятие выше или ниже; пустые строки игнорируются.</p>
+            <div class="actions">
+                <button type="button" class="btn primary" id="saveScheduleButton">Сохранить расписание</button>
+                <span class="status" id="scheduleSaveStatus" role="status" aria-live="polite" hidden></span>
+            </div>
+            <p class="hint">После сохранения расписания подписчики автоматически получат push-уведомление.</p>
+        </section>
+
+        <section class="card" id="pushCard">
+            <div class="card-head">
+                <div>
+                    <p class="eyebrow">Раздел 3</p>
+                    <h2>Ручной push-уведомление</h2>
+                </div>
+            </div>
+            <p class="hint">Сообщение уйдёт всем, у кого включены уведомления на сайте. Отправка выполняется через GitHub Actions и OneSignal.</p>
+            <label class="field"><span>Заголовок</span><input type="text" id="pushTitle" maxlength="120" placeholder="Например: Важное объявление"></label>
+            <label class="field"><span>Текст сообщения</span><textarea id="pushMessage" rows="4" maxlength="800" placeholder="Введите текст push-уведомления…"></textarea></label>
+            <label class="field"><span>Ссылка при нажатии</span><input type="url" id="pushUrl" value="https://31-1ld.github.io/" placeholder="https://31-1ld.github.io/"></label>
+            <div class="actions">
+                <button type="button" class="btn primary" id="sendPushButton">Отправить push</button>
+                <span class="status" id="pushSendStatus" role="status" aria-live="polite" hidden></span>
+            </div>
+        </section>
+    </div>
+
+    <footer class="footer">Управление сайтом группы 31/1ЛД · <a href="https://31-1ld.github.io/">31-1ld.github.io</a></footer>
+</div>
+
+<script>
+(() => {
+    'use strict';
+
+    const OWNER = '31-1ld';
+    const REPO = '31-1ld.github.io';
+    const BRANCH = 'main';
+    const TOKEN_KEY = 'gruppa31ld_admin_token_v1';
+    const $ = id => document.getElementById(id);
+
+    let token = '';
+    let html = '';
+    let sha = '';
+    let schedule = null;
+    let busy = false;
+
+    const tokenInput = $('tokenInput');
+    const connectButton = $('connectButton');
+    const connectStatus = $('connectStatus');
+    const connectCard = $('connectCard');
+    const dashboard = $('dashboard');
+    const disconnectButton = $('disconnectButton');
+    const userBadge = $('userBadge');
+    const toolbarStatus = $('toolbarStatus');
+    const refreshButton = $('refreshButton');
+    const noticeText = $('noticeText');
+    const saveNoticeButton = $('saveNoticeButton');
+    const noticeSaveStatus = $('noticeSaveStatus');
+    const scheduleStart = $('scheduleStart');
+    const scheduleEnd = $('scheduleEnd');
+    const scheduleDays = $('scheduleDays');
+    const addDayButton = $('addDayButton');
+    const saveScheduleButton = $('saveScheduleButton');
+    const scheduleSaveStatus = $('scheduleSaveStatus');
+    const pushTitle = $('pushTitle');
+    const pushMessage = $('pushMessage');
+    const pushUrl = $('pushUrl');
+    const sendPushButton = $('sendPushButton');
+    const pushSendStatus = $('pushSendStatus');
+    const installButton = $('installButton');
+    const installHelp = $('installHelp');
+    const installHelpIntro = $('installHelpIntro');
+    const installHelpSteps = $('installHelpSteps');
+    const installHelpClose = $('installHelpClose');
+    let installPrompt = null;
+    let installHelpLastFocused = null;
+
+    function setStatus(element, text, kind) {
+        if (!element) return;
+        element.textContent = text || '';
+        if (kind) element.dataset.kind = kind; else delete element.dataset.kind;
+        element.hidden = !text;
+    }
+
+    function apiMessage(error) {
+        if (error && error.status === 401) return 'GitHub не принял токен (401). Проверьте, что токен скопирован полностью и не истёк.';
+        if (error && error.status === 403) return 'Недостаточно прав (403). Нужен токен со scopes repo и workflow и доступом к репозиторию.';
+        if (error && error.status === 404) return 'Репозиторий или файл не найдены. Проверьте, что токен имеет доступ к 31-1ld.github.io.';
+        if (error && error.status === 409) return 'Файл на GitHub уже изменился. Нажмите «Обновить с GitHub» и повторите сохранение.';
+        return 'Ошибка: ' + (error && error.message ? error.message : String(error));
+    }
+
+    async function github(path, options = {}) {
+        const headers = new Headers(options.headers || {});
+        headers.set('Accept', 'application/vnd.github+json');
+        headers.set('X-GitHub-Api-Version', '2022-11-28');
+        headers.set('Authorization', 'Bearer ' + token);
+        if (options.body) headers.set('Content-Type', 'application/json');
+        const response = await fetch('https://api.github.com' + path, Object.assign({}, options, { headers, cache: 'no-store' }));
+        if (response.status === 204) return null;
+        const text = await response.text();
+        let data = null;
+        try { data = JSON.parse(text); } catch (error) {}
+        if (!response.ok) {
+            let message = (data && data.message) || text.slice(0, 300) || response.statusText;
+            if (data && Array.isArray(data.errors)) {
+                message += ': ' + data.errors.map(item => typeof item === 'string' ? item : (item.message || JSON.stringify(item))).join('; ');
+            }
+            const error = new Error('GitHub API ' + response.status + ': ' + message);
+            error.status = response.status;
+            throw error;
+        }
+        return data;
+    }
+
+    function decodeBase64(base64) {
+        const compact = base64.replace(/\s/g, '');
+        const bytes = Uint8Array.from(atob(compact), character => character.charCodeAt(0));
+        return new TextDecoder().decode(bytes);
+    }
+
+    function encodeBase64(text) {
+        const bytes = new TextEncoder().encode(text);
+        let binary = '';
+        const chunk = 0x8000;
+        for (let i = 0; i < bytes.length; i += chunk) {
+            binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
+        }
+        return btoa(binary);
+    }
+
+    function escapeHtml(value) {
+        return String(value == null ? '' : value).replace(/[&<>"']/g, character => ({
+            '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        }[character]));
+    }
+
+    async function loadIndex() {
+        const data = await github('/repos/' + OWNER + '/' + REPO + '/contents/index.html?ref=' + BRANCH);
+        if (!data || typeof data.content !== 'string' || !data.sha) throw new Error('GitHub не вернул файл index.html');
+        html = decodeBase64(data.content);
+        sha = data.sha;
+    }
+
+    function applyConnectionUi(loginName) {
+        const connected = !!loginName;
+        connectCard.hidden = connected;
+        dashboard.hidden = !connected;
+        disconnectButton.hidden = !connected;
+        userBadge.textContent = connected ? 'GitHub: ' + loginName : '';
+    }
+
+    async function connect(rawToken, silent) {
+        const candidate = String(rawToken || '').trim();
+        if (!candidate) {
+            setStatus(connectStatus, 'Вставьте токен GitHub.', 'error');
+            return;
+        }
+        connectButton.disabled = true;
+        setStatus(connectStatus, 'Проверяю токен и доступ к репозиторию…');
+        token = candidate;
+        try {
+            const user = await github('/user');
+            const repo = await github('/repos/' + OWNER + '/' + REPO);
+            const permissions = repo && repo.permissions ? repo.permissions : {};
+            if (!permissions.push && !permissions.admin && !permissions.maintain) {
+                throw new Error('у токена нет прав на запись в репозиторий (нужны scopes repo и workflow)');
+            }
+            await loadIndex();
+            const loginName = user && user.login ? user.login : OWNER;
+            localStorage.setItem(TOKEN_KEY, candidate);
+            tokenInput.value = '';
+            applyConnectionUi(loginName);
+            setStatus(connectStatus, '');
+            populateFormsFromHtml();
+            setStatus(toolbarStatus, 'Данные загружены из GitHub.', 'ok');
+        } catch (error) {
+            token = '';
+            applyConnectionUi('');
+            if (!silent || (error && (error.status === 401 || error.status === 403))) {
+                localStorage.removeItem(TOKEN_KEY);
+            }
+            tokenInput.value = candidate;
+            let message = apiMessage(error);
+            if (!error || !error.status) message = 'Не удалось подключиться: ' + (error && error.message ? error.message : String(error));
+            setStatus(connectStatus, message, 'error');
+        } finally {
+            connectButton.disabled = false;
+        }
+    }
+
+    function noticeTextFromDocument(doc) {
+        const paragraphs = Array.from(doc.querySelectorAll('#notice .notice-inner p'));
+        return paragraphs.map(paragraph => {
+            const clone = paragraph.cloneNode(true);
+            clone.querySelectorAll('br').forEach(br => br.replaceWith('\n'));
+            return clone.textContent.trim();
+        }).join('\n\n');
+    }
+
+    function ruToIso(ruDate) {
+        const match = /(\d{1,2})\.(\d{1,2})\.(\d{4})/.exec(ruDate || '');
+        if (!match) return '';
+        return match[3] + '-' + match[2].padStart(2, '0') + '-' + match[1].padStart(2, '0');
+    }
+
+    function isoToRu(isoDate) {
+        const parts = String(isoDate || '').split('-');
+        if (parts.length !== 3) return isoDate || '';
+        return parts[2] + '.' + parts[1] + '.' + parts[0];
+    }
+
+    function weekdayFromIso(isoDate) {
+        const date = new Date(isoDate + 'T12:00:00');
+        if (Number.isNaN(date.getTime())) return '';
+        const weekday = new Intl.DateTimeFormat('ru-RU', { weekday: 'long' }).format(date);
+        return weekday.charAt(0).toUpperCase() + weekday.slice(1);
+    }
+
+    function readScheduleFromDocument(doc) {
+        const section = doc.querySelector('#schedule');
+        if (!section) throw new Error('В index.html не найден блок расписания');
+        const periodSpans = Array.from(section.querySelectorAll('.schedule-period > span:not(.sep)'))
+            .map(span => span.textContent.trim());
+        const days = Array.from(section.querySelectorAll('.day-card')).map(card => {
+            const time = card.querySelector('time');
+            const date = (time && time.getAttribute('datetime')) || ruToIso(time ? time.textContent : '');
+            const name = (card.querySelector('.day-name') || {}).textContent || '';
+            const rows = [];
+            Array.from(card.querySelectorAll('.lesson-row')).forEach(row => {
+                const pair = ((row.querySelector('.pair-no') || {}).textContent || '').trim();
+                const entries = Array.from(row.querySelectorAll('.lesson-entry'));
+                entries.forEach(entry => {
+                    rows.push({
+                        pair,
+                        text: ((entry.querySelector('.lesson-text') || {}).textContent || '').trim(),
+                        room: ((entry.querySelector('.room') || {}).textContent || '').trim()
+                    });
+                });
+            });
+            return { name: name.trim(), date, rows };
+        });
+        return {
+            start: periodSpans[0] ? ruToIso(periodSpans[0]) : '',
+            end: periodSpans[periodSpans.length - 1] ? ruToIso(periodSpans[periodSpans.length - 1]) : '',
+            days
+        };
+    }
+
+    function populateFormsFromHtml() {
+        const doc = new DOMParser().parseFromString(html, 'text/html');
+        noticeText.value = noticeTextFromDocument(doc);
+        schedule = readScheduleFromDocument(doc);
+        renderScheduleEditor();
+    }
+
+    function renderScheduleEditor() {
+        if (!schedule) return;
+        scheduleStart.value = schedule.start || '';
+        scheduleEnd.value = schedule.end || '';
+        if (!schedule.days.length) {
+            scheduleDays.innerHTML = '<p class="empty">Дней пока нет. Нажмите «Добавить день».</p>';
+            return;
+        }
+        scheduleDays.innerHTML = schedule.days.map((day, dayIndex) => {
+            const rows = day.rows.length ? day.rows.map((row, rowIndex) => {
+                return '<div class="admin-row">' +
+                    '<input class="pair-input" inputmode="numeric" aria-label="Номер пары" placeholder="Пара" value="' + escapeHtml(row.pair) + '">' +
+                    '<input class="text-input" aria-label="Предмет и преподаватель" placeholder="Предмет / преподаватель" value="' + escapeHtml(row.text) + '">' +
+                    '<input class="room-input" aria-label="Кабинет" placeholder="Каб." value="' + escapeHtml(row.room) + '">' +
+                    '<div class="row-actions">' +
+                        '<button type="button" class="icon-button move-button" data-action="move-up" aria-label="Переместить занятие выше" title="Переместить выше"' + (rowIndex === 0 ? ' disabled' : '') + '>↑</button>' +
+                        '<button type="button" class="icon-button move-button" data-action="move-down" aria-label="Переместить занятие ниже" title="Переместить ниже"' + (rowIndex === day.rows.length - 1 ? ' disabled' : '') + '>↓</button>' +
+                        '<button type="button" class="icon-button" data-action="remove-row" aria-label="Удалить занятие" title="Удалить занятие">✕</button>' +
+                    '</div>' +
+                    '</div>';
+            }).join('') : '<p class="empty">Занятий пока нет.</p>';
+            return '<div class="day-editor admin-day" data-day-index="' + dayIndex + '">' +
+                '<div class="day-top">' +
+                    '<input class="day-name-input" aria-label="День недели" placeholder="День недели" value="' + escapeHtml(day.name) + '">' +
+                    '<input class="day-date-input" type="date" aria-label="Дата занятия" value="' + escapeHtml(day.date) + '">' +
+                    '<button type="button" class="icon-button" data-action="remove-day" aria-label="Удалить день" title="Удалить день">✕</button>' +
+                '</div>' +
+                '<div class="admin-rows">' + rows + '</div>' +
+                '<div class="day-tools">' +
+                    '<button type="button" class="text-button" data-action="add-row">＋ Добавить занятие</button>' +
+                '</div>' +
+            '</div>';
+        }).join('');
+    }
+
+    function readScheduleForm() {
+        return {
+            start: scheduleStart.value,
+            end: scheduleEnd.value,
+            days: Array.from(scheduleDays.querySelectorAll('.admin-day')).map(dayElement => ({
+                name: (dayElement.querySelector('.day-name-input').value || '').trim(),
+                date: (dayElement.querySelector('.day-date-input').value || '').trim(),
+                rows: Array.from(dayElement.querySelectorAll('.admin-row')).map(row => ({
+                    pair: (row.querySelector('.pair-input').value || '').trim(),
+                    text: (row.querySelector('.text-input').value || '').trim(),
+                    room: (row.querySelector('.room-input').value || '').trim()
+                }))
+            }))
+        };
+    }
+
+    function validateSchedule(data) {
+        if (!data.start || !data.end) return 'Укажите начало и конец периода.';
+        for (let i = 0; i < data.days.length; i++) {
+            const day = data.days[i];
+            if (!day.date) return 'Укажите дату для дня №' + (i + 1) + '.';
+            if (!day.name) day.name = weekdayFromIso(day.date);
+            if (!day.name) return 'Укажите день недели для дня №' + (i + 1) + '.';
+            day.rows = day.rows.filter(row => row.pair || row.text || row.room);
+            for (let j = 0; j < day.rows.length; j++) {
+                const row = day.rows[j];
+                if (!row.pair) return 'День №' + (i + 1) + ', строка ' + (j + 1) + ': укажите номер пары.';
+                if (!row.text) return 'День №' + (i + 1) + ', строка ' + (j + 1) + ': укажите предмет и преподавателя.';
+            }
+        }
+        return '';
+    }
+
+    function buildScheduleHtml(data) {
+        const daysHtml = data.days.map(day => {
+            const groups = [];
+            day.rows.forEach(row => {
+                const last = groups[groups.length - 1];
+                if (last && last.pair === row.pair) last.entries.push(row);
+                else groups.push({ pair: row.pair, entries: [row] });
+            });
+            const rowsHtml = groups.map(group => {
+                const entries = group.entries.map(entry => {
+                    return '                        <div class="lesson-entry">\n' +
+                        '                            <span class="lesson-text">' + escapeHtml(entry.text) + '</span>\n' +
+                        '                            <span class="room">' + escapeHtml(entry.room) + '</span>\n' +
+                        '                        </div>';
+                }).join('\n');
+                return '                <div class="lesson-row">\n' +
+                    '                    <div class="pair-no">' + escapeHtml(group.pair) + '</div>\n' +
+                    '                    <div class="lesson-body">\n' +
+                    entries + '\n' +
+                    '                    </div>\n' +
+                    '                </div>';
+            }).join('\n');
+            return '            <details class="day-card">\n' +
+                '                <summary class="day-head"><span class="day-name">' + escapeHtml(day.name) + '</span><time class="day-date" datetime="' + escapeHtml(day.date) + '">' + escapeHtml(isoToRu(day.date)) + '</time></summary>\n' +
+                rowsHtml + '\n' +
+                '            </details>';
+        }).join('\n\n');
+
+        return '<section class="schedule-board" id="schedule" aria-labelledby="schedule-title">\n' +
+            '        <div class="schedule-head">\n' +
+            '            <div>\n' +
+            '                <p class="schedule-eyebrow">Лечебное дело</p>\n' +
+            '                <h1 class="schedule-title" id="schedule-title">Расписание занятий</h1>\n' +
+            '            </div>\n' +
+            '            <div class="schedule-group"><span>Группа</span><strong>31/1лд</strong></div>\n' +
+            '        </div>\n' +
+            '        <p class="schedule-period"><span>' + escapeHtml(isoToRu(data.start)) + '</span><span class="sep">—</span><span>' + escapeHtml(isoToRu(data.end)) + '</span></p>\n\n' +
+            '        <div class="schedule-days">\n' +
+            daysHtml + '\n' +
+            '        </div>\n' +
+            '    </section>';
+    }
+
+    function replaceSchedule(htmlText, data) {
+        const pattern = /<section class="schedule-board"[^>]*>[\s\S]*?<\/section>/;
+        if ((htmlText.match(pattern) || []).length !== 1) throw new Error('Не удалось однозначно найти расписание в index.html');
+        return htmlText.replace(pattern, () => buildScheduleHtml(data));
+    }
+
+    function replaceNotice(htmlText, text) {
+        const opening = /<div[^>]*\bid="notice"[^>]*>/i.exec(htmlText);
+        if (!opening) throw new Error('Не найден блок объявлений');
+        const innerMarker = '<div class="notice-inner">';
+        const innerStart = htmlText.indexOf(innerMarker, opening.index + opening[0].length);
+        if (innerStart < 0) throw new Error('Не найден внутренний блок объявления');
+        const contentStart = innerStart + innerMarker.length;
+        const contentEnd = htmlText.indexOf('</div>', contentStart);
+        if (contentEnd < 0) throw new Error('Не найден конец блока объявления');
+        const paragraphs = String(text).replace(/\r/g, '').split(/\n\s*\n/).map(part => part.trim()).filter(Boolean);
+        const inner = '\n' + paragraphs.map(paragraph => '            <p>' + escapeHtml(paragraph).replace(/\n/g, '<br>') + '</p>').join('\n') + '\n        ';
+        return htmlText.slice(0, contentStart) + inner + htmlText.slice(contentEnd);
+    }
+
+    async function commitIndex(newHtml, message, statusElement, button, successText) {
+        if (busy) return false;
+        if (!token || !sha) {
+            setStatus(statusElement, 'Сначала подключитесь к GitHub.', 'error');
+            return false;
+        }
+        if (newHtml === html) {
+            setStatus(statusElement, 'Изменений нет.', 'ok');
+            return false;
+        }
+        busy = true;
+        button.disabled = true;
+        setStatus(statusElement, 'Сохраняю в GitHub…');
+        try {
+            const result = await github('/repos/' + OWNER + '/' + REPO + '/contents/index.html', {
+                method: 'PUT',
+                body: JSON.stringify({
+                    message,
+                    content: encodeBase64(newHtml),
+                    sha,
+                    branch: BRANCH
+                })
+            });
+            html = newHtml;
+            if (result && result.content && result.content.sha) {
+                sha = result.content.sha;
+            } else {
+                await loadIndex();
+            }
+            setStatus(statusElement, successText, 'ok');
+            return true;
+        } catch (error) {
+            setStatus(statusElement, apiMessage(error), 'error');
+            return false;
+        } finally {
+            busy = false;
+            button.disabled = false;
+        }
+    }
+
+    async function saveNotice() {
+        try {
+            const newHtml = replaceNotice(html, noticeText.value);
+            await commitIndex(
+                newHtml,
+                'Обновить блок объявлений через страницу управления',
+                noticeSaveStatus,
+                saveNoticeButton,
+                'Сохранено. Сайт обновится за 1–2 минуты; push об объявлении отправится автоматически.'
+            );
+        } catch (error) {
+            setStatus(noticeSaveStatus, 'Ошибка: ' + error.message, 'error');
+        }
+    }
+
+    async function saveSchedule() {
+        const data = readScheduleForm();
+        const validationError = validateSchedule(data);
+        if (validationError) {
+            setStatus(scheduleSaveStatus, validationError, 'error');
+            return;
+        }
+        schedule = data;
+        renderScheduleEditor();
+        try {
+            const newHtml = replaceSchedule(html, data);
+            await commitIndex(
+                newHtml,
+                'Обновить расписание занятий через страницу управления',
+                scheduleSaveStatus,
+                saveScheduleButton,
+                'Сохранено. Сайт обновится за 1–2 минуты; push о расписании отправится автоматически.'
+            );
+        } catch (error) {
+            setStatus(scheduleSaveStatus, 'Ошибка: ' + error.message, 'error');
+        }
+    }
+
+    async function sendPush() {
+        if (busy) return;
+        const title = pushTitle.value.trim();
+        const message = pushMessage.value.trim();
+        const url = pushUrl.value.trim();
+        if (!title || !message) {
+            setStatus(pushSendStatus, 'Заполните заголовок и текст сообщения.', 'error');
+            return;
+        }
+        if (url && !/^https?:\/\//i.test(url)) {
+            setStatus(pushSendStatus, 'Ссылка должна начинаться с http:// или https://', 'error');
+            return;
+        }
+        busy = true;
+        sendPushButton.disabled = true;
+        setStatus(pushSendStatus, 'Запускаю отправку…');
+        try {
+            const inputs = { title, message };
+            if (url) inputs.url = url;
+            const result = await github('/repos/' + OWNER + '/' + REPO + '/actions/workflows/notify.yml/dispatches', {
+                method: 'POST',
+                body: JSON.stringify({ ref: BRANCH, inputs, return_run_details: true })
+            });
+            setStatus(pushSendStatus, 'Команда отправлена. Уведомление появится в течение минуты.', 'ok');
+            pushTitle.value = '';
+            pushMessage.value = '';
+            if (result && result.workflow_run_id) monitorPushRun(result.workflow_run_id, title);
+        } catch (error) {
+            setStatus(pushSendStatus, apiMessage(error), 'error');
+        } finally {
+            busy = false;
+            sendPushButton.disabled = false;
+        }
+    }
+
+    async function monitorPushRun(runId, title) {
+        for (let attempt = 0; attempt < 30; attempt++) {
+            await new Promise(resolve => setTimeout(resolve, 2500));
+            try {
+                const run = await github('/repos/' + OWNER + '/' + REPO + '/actions/runs/' + runId);
+                if (run && run.status === 'completed') {
+                    if (run.conclusion === 'success') {
+                        setStatus(pushSendStatus, 'Готово: push «' + title + '» отправлен.', 'ok');
+                    } else {
+                        setStatus(pushSendStatus, 'GitHub Actions завершил отправку с результатом: ' + (run.conclusion || 'ошибка'), 'error');
+                    }
+                    return;
+                }
+            } catch (error) {
+                return;
+            }
+        }
+    }
+
+    async function reloadFromGithub() {
+        if (!token || busy) return;
+        if (!window.confirm('Обновить данные из GitHub? Несохранённые изменения в полях будут потеряны.')) return;
+        refreshButton.disabled = true;
+        setStatus(toolbarStatus, 'Загружаю данные из GitHub…');
+        try {
+            await loadIndex();
+            populateFormsFromHtml();
+            setStatus(toolbarStatus, 'Данные загружены из GitHub.', 'ok');
+            setStatus(noticeSaveStatus, '');
+            setStatus(scheduleSaveStatus, '');
+        } catch (error) {
+            setStatus(toolbarStatus, apiMessage(error), 'error');
+        } finally {
+            refreshButton.disabled = false;
+        }
+    }
+
+    connectButton.addEventListener('click', () => connect(tokenInput.value, false));
+    tokenInput.addEventListener('keydown', event => {
+        if (event.key === 'Enter') connect(tokenInput.value, false);
+    });
+    disconnectButton.addEventListener('click', () => {
+        localStorage.removeItem(TOKEN_KEY);
+        token = '';
+        html = '';
+        sha = '';
+        schedule = null;
+        applyConnectionUi('');
+        tokenInput.value = '';
+        setStatus(connectStatus, 'Токен удалён с этого устройства.', 'ok');
+        setStatus(toolbarStatus, '');
+    });
+    saveNoticeButton.addEventListener('click', saveNotice);
+    saveScheduleButton.addEventListener('click', saveSchedule);
+    sendPushButton.addEventListener('click', sendPush);
+    refreshButton.addEventListener('click', reloadFromGithub);
+
+    addDayButton.addEventListener('click', () => {
+        const data = readScheduleForm();
+        data.days.push({ name: '', date: '', rows: [{ pair: '', text: '', room: '' }] });
+        schedule = data;
+        renderScheduleEditor();
+    });
+
+    scheduleDays.addEventListener('click', event => {
+        const button = event.target.closest('button[data-action]');
+        if (!button) return;
+        const dayElement = button.closest('.admin-day');
+        if (!dayElement) return;
+        const dayIndex = Number(dayElement.dataset.dayIndex);
+        const data = readScheduleForm();
+        const row = button.closest('.admin-row');
+        const rowIndex = row ? Array.from(dayElement.querySelectorAll('.admin-row')).indexOf(row) : -1;
+        if (button.dataset.action === 'add-row') {
+            data.days[dayIndex].rows.push({ pair: '', text: '', room: '' });
+        } else if (button.dataset.action === 'move-up' && rowIndex > 0) {
+            const rows = data.days[dayIndex].rows;
+            [rows[rowIndex - 1], rows[rowIndex]] = [rows[rowIndex], rows[rowIndex - 1]];
+        } else if (button.dataset.action === 'move-down' && rowIndex >= 0 && rowIndex < data.days[dayIndex].rows.length - 1) {
+            const rows = data.days[dayIndex].rows;
+            [rows[rowIndex], rows[rowIndex + 1]] = [rows[rowIndex + 1], rows[rowIndex]];
+        } else if (button.dataset.action === 'remove-row') {
+            data.days[dayIndex].rows.splice(rowIndex, 1);
+        } else if (button.dataset.action === 'remove-day') {
+            data.days.splice(dayIndex, 1);
+        }
+        schedule = data;
+        renderScheduleEditor();
+    });
+
+    scheduleDays.addEventListener('change', event => {
+        if (!event.target.matches('.day-date-input')) return;
+        const nameInput = event.target.closest('.admin-day').querySelector('.day-name-input');
+        const weekday = weekdayFromIso(event.target.value);
+        if (weekday) nameInput.value = weekday;
+    });
+
+    const installUa = navigator.userAgent || '';
+    const installIsIOS = /iPad|iPhone|iPod/.test(installUa) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const installIsAndroid = /Android/i.test(installUa);
+    const installIsFirefox = /Firefox|FxiOS/i.test(installUa);
+    const installIsOtherIOSBrowser = /CriOS|FxiOS|EdgiOS|OPiOS|YaBrowser|GSA/i.test(installUa);
+    const installIsSafari = /Safari/i.test(installUa) && !/Chrome|CriOS|Chromium|Edg|OPR|Opera|YaBrowser|Android|Firefox|FxiOS/i.test(installUa);
+    const installIsMac = /Macintosh/i.test(installUa) && !installIsIOS;
+
+    function isInstalledApp() {
+        return window.matchMedia('(display-mode: standalone)').matches ||
+            window.matchMedia('(display-mode: minimal-ui)').matches ||
+            window.navigator.standalone === true;
+    }
+
+    function installGuide() {
+        if (installIsIOS) {
+            return {
+                intro: installIsOtherIOSBrowser
+                    ? 'На iPhone и iPad установка выполняется через Safari. Откройте эту страницу в Safari и нажмите:'
+                    : 'В Safari нажмите:',
+                steps: [
+                    'Кнопку «Поделиться» (квадрат со стрелкой вверх).',
+                    '«На экран „Домой“».',
+                    '«Добавить» — на экране появится ярлык «Admin 31/1ЛД».'
+                ]
+            };
+        }
+        if (installIsFirefox && installIsAndroid) {
+            return {
+                intro: 'В Firefox откройте меню ⋮ и выберите «Добавить на главный экран».',
+                steps: [
+                    'Ярлык «Admin 31/1ЛД» появится на экране.',
+                    'Для полноценного режима отдельного приложения используйте Chrome, Edge или Samsung Internet.'
+                ]
+            };
+        }
+        if (installIsFirefox) {
+            return {
+                intro: 'Firefox для компьютера не поддерживает установку сайтов как приложений.',
+                steps: [
+                    'Чтобы пользоваться админкой в отдельном окне, откройте её в Chrome, Edge, Opera или Safari.',
+                    'В мобильном Firefox можно добавить её на главный экран как ярлык.'
+                ]
+            };
+        }
+        if (installIsSafari && installIsMac) {
+            return {
+                intro: 'В Safari для macOS (Sonoma или новее) выберите:',
+                steps: [
+                    'Меню «Файл» → «Добавить в Dock».',
+                    'Нажмите «Добавить» — приложение получит название «Admin 31/1ЛД».'
+                ]
+            };
+        }
+        if (installIsAndroid) {
+            return {
+                intro: 'Откройте меню браузера (⋮ или ☰) и выберите:',
+                steps: [
+                    '«Установить приложение» или «Добавить на главный экран».',
+                    'Подтвердите установку — приложение получит название «Admin 31/1ЛД».'
+                ]
+            };
+        }
+        return {
+            intro: 'Нажмите значок установки в адресной строке или откройте меню браузера и выберите:',
+            steps: [
+                '«Установить приложение» или «Установить этот сайт как приложение».',
+                'Подтвердите установку — приложение получит название «Admin 31/1ЛД».'
+            ]
+        };
+    }
+
+    function openInstallHelp() {
+        if (!installHelp) return;
+        const guide = installGuide();
+        installHelpIntro.textContent = guide.intro;
+        installHelpSteps.textContent = '';
+        guide.steps.forEach((text, index) => {
+            const row = document.createElement('div');
+            row.className = 'install-step';
+            const number = document.createElement('span');
+            number.className = 'install-step-no';
+            number.textContent = String(index + 1);
+            const label = document.createElement('span');
+            label.textContent = text;
+            row.appendChild(number);
+            row.appendChild(label);
+            installHelpSteps.appendChild(row);
+        });
+        installHelpLastFocused = document.activeElement;
+        installHelp.hidden = false;
+        document.body.style.overflow = 'hidden';
+        installHelpClose.focus();
+    }
+
+    function closeInstallHelp() {
+        if (!installHelp) return;
+        installHelp.hidden = true;
+        document.body.style.overflow = '';
+        if (installHelpLastFocused && typeof installHelpLastFocused.focus === 'function') {
+            installHelpLastFocused.focus();
+        }
+    }
+
+    installHelpClose.addEventListener('click', closeInstallHelp);
+    installHelp.addEventListener('click', event => {
+        if (event.target === installHelp) closeInstallHelp();
+    });
+    document.addEventListener('keydown', event => {
+        if (event.key === 'Escape' && !installHelp.hidden) closeInstallHelp();
+    });
+
+    if (installButton && !isInstalledApp()) {
+        if (installIsIOS) {
+            installButton.textContent = /iPad/i.test(installUa) ? '📲 Установить на iPad' : '📲 Установить на iPhone';
+        }
+        installButton.hidden = false;
+    }
+    window.addEventListener('beforeinstallprompt', event => {
+        event.preventDefault();
+        installPrompt = event;
+        if (installButton) installButton.hidden = false;
+    });
+    installButton.addEventListener('click', async () => {
+        if (!installPrompt) {
+            openInstallHelp();
+            return;
+        }
+        const promptEvent = installPrompt;
+        installPrompt = null;
+        promptEvent.prompt();
+        let accepted = false;
+        try {
+            accepted = (await promptEvent.userChoice).outcome === 'accepted';
+        } catch (error) {}
+        if (accepted) installButton.hidden = true;
+    });
+    window.addEventListener('appinstalled', () => {
+        installPrompt = null;
+        if (installButton) installButton.hidden = true;
+        closeInstallHelp();
+    });
+
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+
+    window.addEventListener('load', () => {
+        const savedToken = localStorage.getItem(TOKEN_KEY);
+        if (savedToken) connect(savedToken, true);
+    });
+})();
+</script>
+</body>
+</html>
